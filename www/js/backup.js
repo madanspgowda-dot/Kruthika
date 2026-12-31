@@ -1,17 +1,12 @@
 
-// =============================================
+// ==================================================
 // KRUTHIKA'S WORLD
-// PRIVACY & COMPLETE BACKUP SYSTEM
-// Includes Gallery Images
-// =============================================
+// COMPLETE BACKUP & RESTORE SYSTEM
+// Browser + Android Capacitor
+// ==================================================
 
 const KRUTHIKA_BACKUP_DB = "KruthikaPhotoDatabase";
 const KRUTHIKA_BACKUP_STORE = "photos";
-
-
-// =============================================
-// APPLICATION STORAGE KEYS
-// =============================================
 
 const BACKUP_KEYS = [
     "kruthikaTasks",
@@ -26,35 +21,28 @@ const BACKUP_KEYS = [
 ];
 
 
-// =============================================
+// ==================================================
 // RENDER BACKUP PAGE
-// =============================================
+// ==================================================
 
 function renderBackup() {
 
     const content = document.getElementById("dashboardContent");
 
     content.innerHTML = `
-
         <div class="backup-container">
 
             <h1>🔐 Privacy & Backup</h1>
 
-            <p>
-                Keep your memories and personal information safe.
-            </p>
-
-
-            <!-- DOWNLOAD BACKUP -->
+            <p>Keep your memories and personal information safe.</p>
 
             <div class="backup-card">
 
                 <h2>📦 Download Complete Backup</h2>
 
                 <p>
-                    Download all your tasks, goals, habits,
-                    learning topics, journal entries, expenses,
-                    favourites and uploaded gallery images.
+                    Download tasks, goals, habits, learning topics,
+                    journal entries, expenses, favourites and gallery images.
                 </p>
 
                 <button onclick="downloadBackup()">
@@ -65,17 +53,11 @@ function renderBackup() {
 
             </div>
 
-
-            <!-- RESTORE BACKUP -->
-
             <div class="backup-card">
 
                 <h2>♻️ Restore Backup</h2>
 
-                <p>
-                    Select your previously downloaded backup file.
-                    Your gallery images will also be restored.
-                </p>
+                <p>Select your previously downloaded JSON backup file.</p>
 
                 <input
                     type="file"
@@ -89,17 +71,11 @@ function renderBackup() {
 
             </div>
 
-
-            <!-- CLEAR DATA -->
-
             <div class="backup-card">
 
                 <h2>🗑️ Clear Application Data</h2>
 
-                <p>
-                    Delete saved application information
-                    and uploaded gallery photos from this browser.
-                </p>
+                <p>Delete saved application information and gallery photos.</p>
 
                 <button
                     class="danger-button"
@@ -110,26 +86,19 @@ function renderBackup() {
 
             </div>
 
-
             <p class="privacy-note">
-
-                Your information and uploaded images are stored
-                locally in this browser.
-
-                Download a backup regularly to keep your
-                memories safe.
-
+                Your information is stored locally on your device.
+                Download a backup regularly to keep your memories safe.
             </p>
 
         </div>
-
     `;
 }
 
 
-// =============================================
-// OPEN EXISTING PHOTO DATABASE
-// =============================================
+// ==================================================
+// OPEN INDEXEDDB
+// ==================================================
 
 function openBackupDatabase() {
 
@@ -140,16 +109,12 @@ function openBackupDatabase() {
             1
         );
 
-        request.onsuccess = function(event) {
-
-            resolve(event.target.result);
-
+        request.onsuccess = () => {
+            resolve(request.result);
         };
 
-        request.onerror = function() {
-
+        request.onerror = () => {
             reject(request.error);
-
         };
 
     });
@@ -157,9 +122,9 @@ function openBackupDatabase() {
 }
 
 
-// =============================================
-// GET ALL UPLOADED GALLERY IMAGES
-// =============================================
+// ==================================================
+// GET GALLERY PHOTOS
+// ==================================================
 
 async function getBackupGalleryPhotos() {
 
@@ -168,9 +133,7 @@ async function getBackupGalleryPhotos() {
     try {
 
         if (!db.objectStoreNames.contains(KRUTHIKA_BACKUP_STORE)) {
-
             return [];
-
         }
 
         return await new Promise((resolve, reject) => {
@@ -186,32 +149,26 @@ async function getBackupGalleryPhotos() {
 
             const request = store.getAll();
 
-            request.onsuccess = function() {
-
+            request.onsuccess = () => {
                 resolve(request.result || []);
-
             };
 
-            request.onerror = function() {
-
+            request.onerror = () => {
                 reject(request.error);
-
             };
 
         });
 
     } finally {
-
         db.close();
-
     }
 
 }
 
 
-// =============================================
-// RESTORE GALLERY IMAGES TO INDEXEDDB
-// =============================================
+// ==================================================
+// RESTORE GALLERY PHOTOS
+// ==================================================
 
 async function restoreBackupGalleryPhotos(photos) {
 
@@ -220,9 +177,7 @@ async function restoreBackupGalleryPhotos(photos) {
     try {
 
         if (!db.objectStoreNames.contains(KRUTHIKA_BACKUP_STORE)) {
-
             throw new Error("Gallery database is not initialized.");
-
         }
 
         await new Promise((resolve, reject) => {
@@ -236,50 +191,77 @@ async function restoreBackupGalleryPhotos(photos) {
                 KRUTHIKA_BACKUP_STORE
             );
 
-            // Remove old uploaded photos
-
             store.clear();
 
-            // Restore backed-up photos
-
             photos.forEach(photo => {
-
                 store.put(photo);
-
             });
 
-            transaction.oncomplete = function() {
+            transaction.oncomplete = resolve;
 
-                resolve(true);
-
+            transaction.onerror = () => {
+                reject(transaction.error);
             };
 
-            transaction.onerror = function() {
-
+            transaction.onabort = () => {
                 reject(transaction.error);
-
-            };
-
-            transaction.onabort = function() {
-
-                reject(transaction.error);
-
             };
 
         });
 
     } finally {
-
         db.close();
-
     }
 
 }
 
 
-// =============================================
-// DOWNLOAD COMPLETE BACKUP
-// =============================================
+// ==================================================
+// CREATE BACKUP DATA
+// ==================================================
+
+async function createBackupData() {
+
+    const backupData = {
+
+        application: "Kruthika's World",
+
+        version: 2,
+
+        backupDate: new Date().toISOString(),
+
+        localStorage: {},
+
+        galleryPhotos: []
+
+    };
+
+    BACKUP_KEYS.forEach(key => {
+
+        const value = localStorage.getItem(key);
+
+        if (value !== null) {
+
+            try {
+                backupData.localStorage[key] = JSON.parse(value);
+            } catch {
+                backupData.localStorage[key] = value;
+            }
+
+        }
+
+    });
+
+    backupData.galleryPhotos = await getBackupGalleryPhotos();
+
+    return backupData;
+
+}
+
+
+// ==================================================
+// DOWNLOAD BACKUP
+// ==================================================
 
 async function downloadBackup() {
 
@@ -288,150 +270,110 @@ async function downloadBackup() {
     try {
 
         if (status) {
+            status.textContent = "Preparing your backup...";
+        }
 
-            status.textContent = "Preparing your complete backup...";
+        const backupData = await createBackupData();
+
+        const jsonData = JSON.stringify(backupData, null, 4);
+
+        const date = new Date().toISOString().slice(0, 10);
+
+        const fileName = `KruthikaWorld_Backup_${date}.json`;
+
+        const capacitor = window.Capacitor;
+
+        // ==========================================
+        // ANDROID
+        // ==========================================
+
+        if (capacitor && capacitor.isNativePlatform()) {
+
+            const filesystem = capacitor.Plugins?.Filesystem;
+
+            if (!filesystem) {
+                throw new Error(
+                    "Filesystem plugin is not available. Check plugin registration."
+                );
+            }
+
+            if (status) {
+                status.textContent = "Saving backup to Documents...";
+            }
+
+            const result = await filesystem.writeFile({
+
+                path: fileName,
+
+                data: jsonData,
+
+                directory: "DOCUMENTS",
+
+                encoding: "utf8",
+
+                recursive: true
+
+            });
+
+            if (status) {
+                status.textContent = "Backup saved successfully!";
+            }
+
+            console.log("Backup saved:", result.uri);
+
+            alert(
+                "🌸 Backup saved successfully!\n\n" +
+                "File: " + fileName +
+                "\n\nLook in your phone's Documents folder."
+            );
 
         }
 
-        const backupData = {
+        // ==========================================
+        // WEB BROWSER
+        // ==========================================
 
-            application: "Kruthika's World",
+        else {
 
-            version: 2,
+            const blob = new Blob(
+                [jsonData],
+                { type: "application/json" }
+            );
 
-            backupDate: new Date().toISOString(),
+            const url = URL.createObjectURL(blob);
 
-            localStorage: {},
+            const link = document.createElement("a");
 
-            galleryPhotos: []
+            link.href = url;
 
-        };
+            link.download = fileName;
 
+            document.body.appendChild(link);
 
-        // -------------------------------------
-        // BACKUP LOCAL STORAGE
-        // -------------------------------------
+            link.click();
 
-        BACKUP_KEYS.forEach(key => {
+            link.remove();
 
-            const value = localStorage.getItem(key);
+            setTimeout(() => {
+                URL.revokeObjectURL(url);
+            }, 5000);
 
-            if (value !== null) {
-
-                try {
-
-                    backupData.localStorage[key] =
-                        JSON.parse(value);
-
-                } catch (error) {
-
-                    throw new Error(
-                        "Unable to read application data: " + key
-                    );
-
-                }
-
+            if (status) {
+                status.textContent = "Backup downloaded successfully!";
             }
-
-        });
-
-
-        // -------------------------------------
-        // BACKUP ACTUAL GALLERY IMAGES
-        // -------------------------------------
-
-        backupData.galleryPhotos =
-            await getBackupGalleryPhotos();
-
-
-        // -------------------------------------
-        // CREATE JSON BACKUP FILE
-        // -------------------------------------
-
-        const jsonData = JSON.stringify(
-            backupData,
-            null,
-            4
-        );
-
-        const blob = new Blob(
-            [jsonData],
-            {
-                type: "application/json"
-            }
-        );
-
-        const url = URL.createObjectURL(blob);
-
-        const link = document.createElement("a");
-
-        link.href = url;
-
-        const date = new Date()
-            .toISOString()
-            .slice(0, 10);
-
-        link.download =
-            "KruthikaWorld_Complete_Backup_" +
-            date +
-            ".json";
-
-        document.body.appendChild(link);
-
-        link.click();
-
-        link.remove();
-
-        setTimeout(() => {
-
-            URL.revokeObjectURL(url);
-
-        }, 2000);
-
-
-        // -------------------------------------
-        // SUCCESS MESSAGE
-        // -------------------------------------
-
-        const totalPhotos =
-            backupData.galleryPhotos.length;
-
-        if (status) {
-
-            status.textContent =
-                "✅ Backup completed! " +
-                totalPhotos +
-                " gallery photos included.";
 
         }
-
-        alert(
-
-            "🌸 Complete Backup Downloaded Successfully!\n\n" +
-
-            "Gallery Images: " +
-            totalPhotos +
-
-            "\n\nYour application data and uploaded images " +
-            "are included in the backup."
-
-        );
-
 
     } catch (error) {
 
         console.error("Backup Error:", error);
 
         if (status) {
-
-            status.textContent =
-                "❌ Backup failed: " + error.message;
-
+            status.textContent = "Backup failed: " + error.message;
         }
 
         alert(
-            "Unable to create backup.\n\n" +
-            error.message
+            "Unable to create backup.\n\n" + error.message
         );
 
     }
@@ -439,9 +381,9 @@ async function downloadBackup() {
 }
 
 
-// =============================================
-// VALIDATE BACKUP DATA
-// =============================================
+// ==================================================
+// VALIDATE BACKUP FILE
+// ==================================================
 
 function validateBackup(data) {
 
@@ -450,34 +392,22 @@ function validateBackup(data) {
         typeof data !== "object" ||
         Array.isArray(data)
     ) {
-
         throw new Error("Invalid backup file.");
-
     }
-
-
-    // Support both new and older backup formats
 
     const storageData = data.localStorage || data;
 
     if (
+        !storageData ||
         typeof storageData !== "object" ||
         Array.isArray(storageData)
     ) {
-
         throw new Error("Invalid application data.");
-
     }
-
 
     BACKUP_KEYS.forEach(key => {
 
-        if (
-            Object.prototype.hasOwnProperty.call(
-                storageData,
-                key
-            )
-        ) {
+        if (Object.prototype.hasOwnProperty.call(storageData, key)) {
 
             const value = storageData[key];
 
@@ -488,18 +418,12 @@ function validateBackup(data) {
                     typeof value !== "object" ||
                     Array.isArray(value)
                 ) {
-
-                    throw new Error(
-                        "Invalid photo caption data."
-                    );
-
+                    throw new Error("Invalid photo caption data.");
                 }
 
             } else if (!Array.isArray(value)) {
 
-                throw new Error(
-                    "Invalid backup section: " + key
-                );
+                throw new Error("Invalid backup section: " + key);
 
             }
 
@@ -507,17 +431,11 @@ function validateBackup(data) {
 
     });
 
-
-    // Validate gallery image list
-
     const galleryPhotos = data.galleryPhotos || [];
 
     if (!Array.isArray(galleryPhotos)) {
-
         throw new Error("Invalid gallery backup.");
-
     }
-
 
     galleryPhotos.forEach(photo => {
 
@@ -528,29 +446,22 @@ function validateBackup(data) {
             typeof photo.imageData !== "string" ||
             !photo.imageData.startsWith("data:image/")
         ) {
-
-            throw new Error(
-                "Invalid gallery image found in backup."
-            );
-
+            throw new Error("Invalid gallery image found in backup.");
         }
 
     });
 
     return {
-
         storageData,
-
         galleryPhotos
-
     };
 
 }
 
 
-// =============================================
-// RESTORE COMPLETE BACKUP
-// =============================================
+// ==================================================
+// RESTORE BACKUP
+// ==================================================
 
 async function restoreBackup() {
 
@@ -559,24 +470,15 @@ async function restoreBackup() {
     const file = fileInput?.files?.[0];
 
     if (!file) {
-
-        alert("Please select a backup file!");
-
+        alert("Please select a backup JSON file.");
         return;
-
     }
-
 
     try {
 
-        // Read backup file
+        const fileText = await file.text();
 
-        const text = await file.text();
-
-        const data = JSON.parse(text);
-
-
-        // Validate backup
+        const data = JSON.parse(fileText);
 
         const validated = validateBackup(data);
 
@@ -584,54 +486,32 @@ async function restoreBackup() {
 
         const galleryPhotos = validated.galleryPhotos;
 
-
-        // Confirmation
-
         const confirmation = confirm(
 
-            "🌸 Restore Kruthika's World?\n\n" +
+            "Restore Kruthika's World?\n\n" +
 
-            "Gallery images: " +
-            galleryPhotos.length +
+            "Gallery images: " + galleryPhotos.length +
 
-            "\n\nExisting uploaded gallery images " +
-            "will be replaced.\n\n" +
+            "\n\nExisting gallery images will be replaced.\n\n" +
 
             "Continue?"
 
         );
 
         if (!confirmation) {
-
             return;
-
         }
-
-
-        // -------------------------------------
-        // RESTORE GALLERY IMAGES
-        // -------------------------------------
 
         if (data.galleryPhotos !== undefined) {
 
-            await restoreBackupGalleryPhotos(
-                galleryPhotos
-            );
+            await restoreBackupGalleryPhotos(galleryPhotos);
 
         }
-
-
-        // -------------------------------------
-        // RESTORE APPLICATION DATA
-        // -------------------------------------
 
         BACKUP_KEYS.forEach(key => {
 
             if (
-                Object.prototype.hasOwnProperty.call(
-                    storageData,
-                    key
-                )
+                Object.prototype.hasOwnProperty.call(storageData, key)
             ) {
 
                 localStorage.setItem(
@@ -643,36 +523,20 @@ async function restoreBackup() {
 
         });
 
-
-        // -------------------------------------
-        // SUCCESS
-        // -------------------------------------
-
         alert(
-
             "🎉 Backup Restored Successfully!\n\n" +
-
-            "Gallery Images Restored: " +
-            galleryPhotos.length +
-
+            "Gallery Images Restored: " + galleryPhotos.length +
             "\n\nYour memories are back!"
-
         );
 
-
         location.reload();
-
 
     } catch (error) {
 
         console.error("Restore Error:", error);
 
         alert(
-
-            "❌ Unable to restore backup.\n\n" +
-
-            error.message
-
+            "Unable to restore backup.\n\n" + error.message
         );
 
     }
@@ -680,9 +544,9 @@ async function restoreBackup() {
 }
 
 
-// =============================================
+// ==================================================
 // CLEAR APPLICATION DATA
-// =============================================
+// ==================================================
 
 async function clearApplicationData() {
 
@@ -708,26 +572,15 @@ async function clearApplicationData() {
 
     );
 
-
     if (!confirmation) {
-
         return;
-
     }
-
 
     try {
 
-        // Remove localStorage information
-
         BACKUP_KEYS.forEach(key => {
-
             localStorage.removeItem(key);
-
         });
-
-
-        // Clear uploaded gallery images
 
         const db = await openBackupDatabase();
 
@@ -757,18 +610,14 @@ async function clearApplicationData() {
             }
 
         } finally {
-
             db.close();
-
         }
 
-
         alert(
-            "Application data and uploaded gallery images cleared successfully."
+            "Application data and gallery images cleared successfully."
         );
 
         location.reload();
-
 
     } catch (error) {
 
