@@ -24,7 +24,8 @@ const kannadaGreeting = `
 ಹೊಸ ವರ್ಷದ ಹಾರ್ದಿಕ ಶುಭಾಶಯಗಳು, ಸ್ನೇಹಿತೆ!
 `;
 
-let kannadaUtterance = null;
+let kannadaAudio = null;
+
 
 function renderKannadaSection() {
 
@@ -67,70 +68,94 @@ function renderKannadaSection() {
                 Press Play to hear your special message.
             </p>
 
+            <audio id="kannadaAudio" preload="auto">
+                <source src="audio/kannada-message.mp3" type="audio/mpeg">
+            </audio>
+
         </div>
     `;
+
+    kannadaAudio = document.getElementById("kannadaAudio");
 }
+
+
+// PLAY AUDIO
 
 function playKannada() {
 
-    if (!("speechSynthesis" in window)) {
-        alert("Your browser does not support voice playback.");
-        return;
+    if (!kannadaAudio) {
+        kannadaAudio = document.getElementById("kannadaAudio");
     }
 
-    window.speechSynthesis.cancel();
+    if (!kannadaAudio) return;
 
-    kannadaUtterance = new SpeechSynthesisUtterance(
-        kannadaGreeting
-    );
+    kannadaAudio.play()
+        .then(() => {
 
-    kannadaUtterance.lang = "kn-IN";
-    kannadaUtterance.rate = 0.85;
-    kannadaUtterance.pitch = 1;
-    kannadaUtterance.volume = 1;
+            document.getElementById("kannadaStatus").innerText =
+                "❤️ ಕನ್ನಡ ಸಂದೇಶವನ್ನು ಕೇಳುತ್ತಿದ್ದೀರಿ...";
 
-    const voices = window.speechSynthesis.getVoices();
+        })
+        .catch(error => {
 
-    const kannadaVoice = voices.find(voice =>
-        voice.lang.toLowerCase().startsWith("kn")
-    );
+            console.log("Audio Error:", error);
 
-    if (kannadaVoice) {
-        kannadaUtterance.voice = kannadaVoice;
-    }
+            document.getElementById("kannadaStatus").innerText =
+                "Audio playback failed. Check your MP3 file.";
 
-    kannadaUtterance.onstart = function () {
+        });
+
+    kannadaAudio.onended = function () {
+
         document.getElementById("kannadaStatus").innerText =
-            "Playing your Kannada message ❤️";
-    };
+            "🌸 ಸಂದೇಶ ಮುಗಿದಿದೆ!";
 
-    kannadaUtterance.onend = function () {
-        document.getElementById("kannadaStatus").innerText =
-            "Message completed 🌸";
     };
-
-    kannadaUtterance.onerror = function () {
-        document.getElementById("kannadaStatus").innerText =
-            "Voice playback failed. Try another browser or a Kannada audio recording.";
-    };
-
-    window.speechSynthesis.speak(kannadaUtterance);
 }
+
+
+// PAUSE AUDIO
 
 function pauseKannada() {
-    window.speechSynthesis.pause();
+
+    if (kannadaAudio) {
+
+        kannadaAudio.pause();
+
+        document.getElementById("kannadaStatus").innerText =
+            "⏸ ಸಂದೇಶವನ್ನು ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ.";
+
+    }
 }
+
+
+// RESUME AUDIO
 
 function resumeKannada() {
-    window.speechSynthesis.resume();
+
+    if (kannadaAudio) {
+
+        kannadaAudio.play();
+
+        document.getElementById("kannadaStatus").innerText =
+            "❤️ ಸಂದೇಶ ಮುಂದುವರಿಯುತ್ತಿದೆ...";
+
+    }
 }
 
+
+// STOP AUDIO
+
 function stopKannada() {
-    window.speechSynthesis.cancel();
 
-    const status = document.getElementById("kannadaStatus");
+    if (kannadaAudio) {
 
-    if (status) {
-        status.innerText = "Message stopped.";
+        kannadaAudio.pause();
+
+        kannadaAudio.currentTime = 0;
+
+        document.getElementById("kannadaStatus").innerText =
+            "⏹ ಸಂದೇಶ ನಿಲ್ಲಿಸಲಾಗಿದೆ.";
+
     }
 }
