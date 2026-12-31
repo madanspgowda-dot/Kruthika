@@ -1,0 +1,271 @@
+.gallery-section {
+    padding: 20px;
+}
+
+.gallery-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.gallery-heading h1 {
+    color: #8e44ad;
+    font-size: 32px;
+}
+
+.photo-upload-box {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    text-align: center;
+    margin-bottom: 30px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+}
+
+.choose-photo-btn {
+    display: inline-block;
+    background: #8e44ad;
+    color: white;
+    padding: 15px 25px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin: 15px 0;
+}
+
+.upload-btn {
+    display: block;
+    margin: 15px auto;
+    padding: 13px 30px;
+    background: #27ae60;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.gallery-filters {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.filter-btn {
+    border: none;
+    padding: 12px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+    background: #eee;
+}
+
+.filter-btn.active {
+    background: #8e44ad;
+    color: white;
+}
+
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(220px, 1fr)
+    );
+    gap: 20px;
+}
+
+.photo-card {
+    background: white;
+    border-radius: 15px;
+    padding: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+.photo-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.photo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.photo-actions button {
+    padding: 8px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.favourite-btn {
+    background: #ffe4e8;
+}
+
+.view-photo-btn {
+    background: #e8d5ff;
+}
+
+.edit-photo-btn {
+    background: #dff5e5;
+}
+
+.delete-photo-btn {
+    background: #ffe0e0;
+}
+
+.empty-gallery {
+    text-align: center;
+    padding: 40px;
+}
+
+.photo-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0,0,0,0.95);
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.modal-content {
+    max-width: 85%;
+    text-align: center;
+}
+
+.modal-content img {
+    max-width: 100%;
+    max-height: 75vh;
+    object-fit: contain;
+}
+
+.modal-content h3 {
+    color: white;
+}
+
+.close-modal,
+.previous-photo,
+.next-photo {
+    position: absolute;
+    border: none;
+    background: white;
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.close-modal {
+    top: 20px;
+    right: 20px;
+}
+
+.previous-photo {
+    left: 20px;
+}
+
+.next-photo {
+    right: 20px;
+}
+
+@media(max-width:600px) {
+
+    .gallery-section {
+        padding: 10px;
+    }
+
+    .photo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .photo-card {
+        padding: 7px;
+    }
+
+    .photo-card img {
+        height: 130px;
+    }
+
+    .photo-actions button {
+        font-size: 10px;
+        padding: 7px;
+    }
+
+}
+/* =====================================
+   FIX GALLERY TEXT VISIBILITY
+===================================== */
+
+.gallery-section {
+    color: #333333;
+}
+
+.gallery-heading h1 {
+    color: #8e44ad !important;
+}
+
+.gallery-heading p {
+    color: #555555 !important;
+}
+
+.photo-upload-box {
+    color: #333333 !important;
+}
+
+.photo-upload-box h2 {
+    color: #8e44ad !important;
+}
+
+.photo-upload-box p {
+    color: #555555 !important;
+}
+
+#selectedPhotoCount {
+    color: #333333 !important;
+}
+
+#uploadMessage {
+    color: #16803c !important;
+    font-weight: bold;
+}
+
+.photo-card {
+    color: #333333 !important;
+}
+
+.photo-card h3 {
+    color: #333333 !important;
+}
+
+.empty-gallery {
+    color: #333333 !important;
+}
+
+.empty-gallery h2 {
+    color: #8e44ad !important;
+}
+
+.filter-btn {
+    color: #333333 !important;
+}
+
+.filter-btn.active {
+    color: white !important;
+}
+
+.choose-photo-btn,
+.upload-btn {
+    color: white !important;
+}
+
+.photo-actions button {
+    color: #333333 !important;
+}
+
+.modal-content h3 {
+    color: white !important;
+}

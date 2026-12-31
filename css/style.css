@@ -1,0 +1,402 @@
+
+/* ==============================
+   1. GLOBAL SETTINGS
+============================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    color: white;
+    overflow-x: hidden;
+    background: #171027;
+}
+
+
+/* ==============================
+   2. BACKGROUND
+============================== */
+
+.background {
+    position: fixed;
+    inset: 0;
+
+    background:
+        radial-gradient(circle at 20% 20%, #704a91, transparent 40%),
+        radial-gradient(circle at 80% 80%, #58336e, transparent 40%),
+        linear-gradient(135deg, #171027, #29183f, #120d25);
+
+    z-index: -1;
+}
+
+
+/* ==============================
+   3. NAVIGATION BAR
+============================== */
+
+.navbar {
+    width: 100%;
+    padding: 22px 7%;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(15px);
+
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: 700;
+    color: #ffe2a8;
+}
+
+.nav-message {
+    font-size: 13px;
+    color: #e9c9ff;
+}
+
+
+/* ==============================
+   4. WELCOME CONTAINER
+============================== */
+
+.welcome-container {
+
+    min-height: 85vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 40px 20px;
+
+}
+
+
+/* ==============================
+   5. WELCOME CARD
+============================== */
+
+.welcome-card {
+
+    width: 100%;
+    max-width: 750px;
+
+    padding: 55px 35px;
+
+    text-align: center;
+
+    border-radius: 30px;
+
+    background: rgba(255,255,255,0.08);
+
+    border: 1px solid rgba(255,255,255,0.2);
+
+    backdrop-filter: blur(20px);
+
+    box-shadow:
+        0 20px 60px rgba(0,0,0,0.3),
+        0 0 35px rgba(207,160,255,0.1);
+
+    animation: appear 1.2s ease;
+
+}
+
+
+/* ==============================
+   6. CARD ANIMATION
+============================== */
+
+@keyframes appear {
+
+    from {
+
+        opacity: 0;
+        transform: translateY(40px);
+
+    }
+
+    to {
+
+        opacity: 1;
+        transform: translateY(0);
+
+    }
+
+}
+
+
+/* ==============================
+   7. FLOWER ICON
+============================== */
+
+.flower-icon {
+
+    font-size: 65px;
+
+    margin-bottom: 15px;
+
+    animation: flowerFloat 3s infinite ease-in-out;
+
+}
+
+@keyframes flowerFloat {
+
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-12px);
+    }
+
+}
+
+
+/* ==============================
+   8. SMALL HEADING
+============================== */
+
+.small-heading {
+
+    font-size: 11px;
+
+    letter-spacing: 4px;
+
+    color: #e9c5ff;
+
+    margin-bottom: 20px;
+
+}
+
+
+/* ==============================
+   9. MAIN HEADING
+============================== */
+
+h1 {
+
+    font-size: clamp(32px, 6vw, 55px);
+
+    font-weight: 800;
+
+    line-height: 1.3;
+
+    color: white;
+
+}
+
+h1 span {
+
+    display: block;
+
+    background: linear-gradient(
+        90deg,
+        #ffd98c,
+        #ff9ed2,
+        #d5b3ff
+    );
+
+    background-clip: text;
+    -webkit-background-clip: text;
+
+    color: transparent;
+
+}
+
+
+/* ==============================
+   10. NAME
+============================== */
+
+.welcome-card h2 {
+
+    margin-top: 25px;
+
+    font-size: 27px;
+
+    color: #ffe1aa;
+
+}
+
+
+/* ==============================
+   11. DESCRIPTION
+============================== */
+
+.welcome-message {
+
+    max-width: 550px;
+
+    margin: 22px auto;
+
+    font-size: 14px;
+
+    line-height: 2;
+
+    color: #e4d9f1;
+
+}
+
+
+/* ==============================
+   12. ENTER BUTTON
+============================== */
+
+#startBtn {
+
+    margin-top: 20px;
+
+    padding: 16px 35px;
+
+    border: none;
+
+    border-radius: 50px;
+
+    background: linear-gradient(
+        135deg,
+        #ffdf9e,
+        #ff9acb
+    );
+
+    color: #351b42;
+
+    font-size: 15px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: 0.3s;
+
+    box-shadow: 0 8px 25px rgba(255,180,210,0.2);
+
+}
+
+#startBtn:hover {
+
+    transform: translateY(-5px) scale(1.04);
+
+    box-shadow: 0 12px 35px rgba(255,180,210,0.4);
+
+}
+
+
+/* ==============================
+   13. FOOTER MESSAGE
+============================== */
+
+.footer-message {
+
+    margin-top: 35px;
+
+    font-size: 11px;
+
+    letter-spacing: 2px;
+
+    color: #cbb6e2;
+
+}
+
+
+/* ==============================
+   14. YEAR
+============================== */
+
+.year {
+
+    margin-top: 15px;
+
+    font-size: 18px;
+
+    color: #ffdb91;
+
+}
+
+
+/* ==============================
+   15. MOBILE RESPONSIVE
+============================== */
+
+@media (max-width: 600px) {
+
+    .navbar {
+        padding: 18px;
+    }
+
+    .logo {
+        font-size: 16px;
+    }
+
+    .nav-message {
+        font-size: 11px;
+    }
+
+    .welcome-card {
+        padding: 40px 20px;
+    }
+
+    .welcome-card h2 {
+        font-size: 22px;
+    }
+
+    .welcome-message {
+        font-size: 13px;
+    }
+
+    .small-heading {
+        letter-spacing: 2px;
+    }
+
+}
+
+/* Floating Sparkle Animation */
+
+.floating-sparkle {
+
+    position: fixed;
+
+    bottom: -30px;
+
+    z-index: 1000;
+
+    pointer-events: none;
+
+    animation: sparkleMove linear forwards;
+
+}
+
+@keyframes sparkleMove {
+
+    0% {
+
+        transform: translateY(0) rotate(0deg);
+
+        opacity: 0;
+
+    }
+
+    20% {
+
+        opacity: 1;
+
+    }
+
+    100% {
+
+        transform: translateY(-110vh) rotate(360deg);
+
+        opacity: 0;
+
+    }
+
+}
