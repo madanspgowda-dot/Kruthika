@@ -262,7 +262,6 @@ async function createBackupData() {
 // ==================================================
 // DOWNLOAD BACKUP
 // ==================================================
-
 async function downloadBackup() {
 
     const status = document.getElementById("backupStatus");
@@ -292,14 +291,14 @@ async function downloadBackup() {
             const filesystem = capacitor.Plugins?.Filesystem;
 
             if (!filesystem) {
-                throw new Error(
-                    "Filesystem plugin is not available. Check plugin registration."
-                );
+                throw new Error("Filesystem plugin is not available.");
             }
 
             if (status) {
-                status.textContent = "Saving backup to Documents...";
+                status.textContent = "Creating new backup...";
             }
+
+            // STEP 1: Save new backup first
 
             const result = await filesystem.writeFile({
 
@@ -315,16 +314,73 @@ async function downloadBackup() {
 
             });
 
-            if (status) {
-                status.textContent = "Backup saved successfully!";
+            console.log("New backup saved:", result.uri);
+
+            // STEP 2: Delete older Kruthika backup files
+
+            try {
+
+                const files = await filesystem.readdir({
+
+                    path: "",
+
+                    directory: "DOCUMENTS"
+
+                });
+
+                for (const file of files.files) {
+
+                    const oldFileName = file.name;
+
+                    if (
+                        oldFileName.startsWith("KruthikaWorld_Backup_") &&
+                        oldFileName.endsWith(".json") &&
+                        oldFileName !== fileName
+                    ) {
+
+                        try {
+
+                            await filesystem.deleteFile({
+
+                                path: oldFileName,
+
+                                directory: "DOCUMENTS"
+
+                            });
+
+                            console.log("Old backup deleted:", oldFileName);
+
+                        } catch (deleteError) {
+
+                            console.warn(
+                                "Could not delete old backup:",
+                                oldFileName,
+                                deleteError
+                            );
+
+                        }
+
+                    }
+
+                }
+
+            } catch (cleanupError) {
+
+                console.warn(
+                    "Old backup cleanup failed:",
+                    cleanupError
+                );
+
             }
 
-            console.log("Backup saved:", result.uri);
+            if (status) {
+                status.textContent = "Latest backup saved successfully!";
+            }
 
             alert(
-                "🌸 Backup saved successfully!\n\n" +
+                "🌸 Backup completed successfully!\n\n" +
                 "File: " + fileName +
-                "\n\nLook in your phone's Documents folder."
+                "\n\nYour latest backup is saved in Documents."
             );
 
         }
@@ -379,8 +435,6 @@ async function downloadBackup() {
     }
 
 }
-
-
 // ==================================================
 // VALIDATE BACKUP FILE
 // ==================================================

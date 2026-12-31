@@ -18,13 +18,13 @@
   },
   "homepage": "https://github.com/madanspgowda-dot/Kruthika#readme",
   "dependencies": {
-    "@capacitor/android": "^9.2.1",
-    "@capacitor/core": "^9.2.1",
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
     "@capacitor/filesystem": "^9.0.0",
-    "@capacitor/share": "^9.0.3"
+    "@capacitor/share": "^9.0.0"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
-    "@capacitor/cli": "^9.2.1"
+    "@capacitor/cli": "^9.0.0"
   }
 }
